@@ -1,10 +1,17 @@
 <!doctype html>
 <meta charset="UTF-8" />
-<title>Not the Bear Terraria</title>
+<title>Auth0 Sample App</title>
 
-<div id="view-loading">Wait...</div>
+<div id="view-loading">Loading...</div>
 
 <div id="view-error" hidden></div>
+
+<div id="view-authenticated" hidden>
+  <p>Logged in as <span id="user-email"></span></p>
+  <h1>User Profile</h1>
+  <pre id="user-profile"></pre>
+  <button onclick="client.logout({logoutParams:{returnTo:location.origin}})">Logout</button>
+</div>
 
 <div id="view-unauthenticated" hidden>
   <button onclick="client.loginWithRedirect({authorizationParams:{screen_hint:'signup'}})">Signup</button>
@@ -15,10 +22,8 @@
 <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js"></script>
 
 <script>
-  const targetUrl = "https://terraria.notthebear.com/user";
-
   // Helpers
-  const displayView = name => ['loading', 'error', 'unauthenticated'].forEach(v => document.getElementById(`view-${v}`).hidden = v !== name);
+  const displayView = name => ['loading', 'error', 'authenticated', 'unauthenticated'].forEach(v => document.getElementById(`view-${v}`).hidden = v !== name);
   const setTextContent = (id, content) => document.getElementById(id).textContent = content;
 
   (async () => {
@@ -45,8 +50,10 @@
     }
 
     if (await window.client.isAuthenticated()) {
-      await window.client.getUser();
-      location.replace(targetUrl);
+      const user = await window.client.getUser();
+      setTextContent("user-email", user.email);
+      setTextContent("user-profile", JSON.stringify(user, null, 2));
+      displayView("authenticated");
       return;
     }
 
